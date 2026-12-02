@@ -59,15 +59,31 @@ export const MainPageComponent = ({ platform }: IMainPageComponentProps) => {
                                 onLanguageChange={setLanguage}
                             />
                         )}
-                        <button
-                            className="button"
-                            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                            type="button"
-                        >
-                            {theme === 'dark'
-                                ? t({ ru: 'Светлая тема', en: 'Light theme' })
-                                : t({ ru: 'Тёмная тема', en: 'Dark theme' })}
-                        </button>
+                        <div className="header-tools">
+                            <a
+                                className="button"
+                                href={brandingSettings.supportUrl}
+                                rel="noopener noreferrer"
+                                target="_blank"
+                            >
+                                {t({ ru: 'Поддержка', en: 'Support' })}
+                            </a>
+                            <label className="theme-switch">
+                                <input
+                                    aria-label={t({ ru: 'Светлая тема', en: 'Light theme' })}
+                                    checked={theme === 'light'}
+                                    onChange={(event) =>
+                                        setTheme(event.currentTarget.checked ? 'light' : 'dark')
+                                    }
+                                    role="switch"
+                                    type="checkbox"
+                                />
+                                <span aria-hidden="true" className="theme-track">
+                                    <span>☾</span>
+                                    <span>☀</span>
+                                </span>
+                            </label>
+                        </div>
                     </div>
                 </header>
 
@@ -82,68 +98,61 @@ export const MainPageComponent = ({ platform }: IMainPageComponentProps) => {
                 </div>
 
                 <div className="dashboard">
-                    <div className="sidebar">
-                        <section aria-labelledby="subscription-heading" className="card">
-                            <div className="card-head">
-                                <h2 id="subscription-heading">
-                                    {t({ ru: 'Подписка', en: 'Subscription' })}
-                                </h2>
-                                <span className={active ? 'status' : 'status inactive'}>
-                                    {t(
-                                        active ? baseTranslations.active : baseTranslations.inactive
-                                    )}
-                                </span>
-                            </div>
-                            {uiConfig.subscriptionInfoBlockType !== 'hidden' && (
-                                <dl>
-                                    <div>
-                                        <dt>{t(baseTranslations.name)}</dt>
-                                        <dd>{user.username}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t(baseTranslations.expires)}</dt>
-                                        <dd>
-                                            {formatDate(
-                                                user.expiresAt,
-                                                currentLang,
-                                                baseTranslations
-                                            )}
-                                        </dd>
-                                    </div>
-                                </dl>
-                            )}
-                        </section>
+                    <section aria-labelledby="subscription-heading" className="card share">
+                        <div className="card-head">
+                            <h2 id="subscription-heading">
+                                {baseSettings.hideGetLinkButton
+                                    ? t({ ru: 'Подписка', en: 'Subscription' })
+                                    : t({ ru: 'Ссылка для подключения', en: 'Connection link' })}
+                            </h2>
+                            <span className={active ? 'status' : 'status inactive'}>
+                                {t(active ? baseTranslations.active : baseTranslations.inactive)}
+                            </span>
+                        </div>
+                        {uiConfig.subscriptionInfoBlockType !== 'hidden' && (
+                            <dl className="subscription-info">
+                                <div>
+                                    <dt>{t(baseTranslations.name)}</dt>
+                                    <dd>{user.username}</dd>
+                                </div>
+                                <div>
+                                    <dt>{t(baseTranslations.expires)}</dt>
+                                    <dd>
+                                        {formatDate(user.expiresAt, currentLang, baseTranslations)}
+                                    </dd>
+                                </div>
+                            </dl>
+                        )}
                         {!baseSettings.hideGetLinkButton && (
-                            <section aria-labelledby="share-heading" className="card share">
-                                <h2 id="share-heading">
-                                    {t({ ru: 'Другое устройство', en: 'Another device' })}
-                                </h2>
+                            <>
                                 <p className="secondary">
                                     {t({
                                         ru: 'Скопируйте ссылку или отсканируйте QR-код на другом устройстве.',
                                         en: 'Copy the link or scan the QR code on another device.'
                                     })}
                                 </p>
-                                <input
-                                    aria-label={t(baseTranslations.getLink)}
-                                    readOnly
-                                    value={subscriptionUrl}
-                                />
-                                <div className="actions">
-                                    <button
-                                        className="button"
-                                        onClick={() => clipboard.copy(subscriptionUrl)}
-                                        type="button"
-                                    >
-                                        {t(baseTranslations.copyLink)}
-                                    </button>
-                                    <button
-                                        className="button"
-                                        onClick={() => openQr(subscriptionUrl)}
-                                        type="button"
-                                    >
-                                        {t({ ru: 'Показать QR', en: 'Show QR code' })}
-                                    </button>
+                                <div className="share-form">
+                                    <input
+                                        aria-label={t(baseTranslations.getLink)}
+                                        readOnly
+                                        value={subscriptionUrl}
+                                    />
+                                    <div className="actions">
+                                        <button
+                                            className="button"
+                                            onClick={() => clipboard.copy(subscriptionUrl)}
+                                            type="button"
+                                        >
+                                            {t(baseTranslations.copyLink)}
+                                        </button>
+                                        <button
+                                            className="button"
+                                            onClick={() => openQr(subscriptionUrl)}
+                                            type="button"
+                                        >
+                                            {t({ ru: 'Показать QR', en: 'Show QR code' })}
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="feedback" role="status">
                                     {clipboard.copied && t(baseTranslations.linkCopied)}
@@ -153,23 +162,12 @@ export const MainPageComponent = ({ platform }: IMainPageComponentProps) => {
                                             en: 'Select the link and copy it manually.'
                                         })}
                                 </div>
-                            </section>
+                            </>
                         )}
-                    </div>
+                    </section>
 
                     <AppChooserWidget openQr={openQr} platform={platform} />
                 </div>
-
-                <footer className="footer">
-                    <a
-                        className="button"
-                        href={brandingSettings.supportUrl}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                    >
-                        {t({ ru: 'Поддержка', en: 'Support' })}
-                    </a>
-                </footer>
             </div>
 
             {!baseSettings.hideGetLinkButton && (
